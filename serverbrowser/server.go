@@ -157,82 +157,57 @@ func handleServerListRequest(moduleName string, connIndex uint64, address netip.
 		var flags byte
 		var flagsBuffer []byte
 
-		// Server will always have keys
-		flags |= HasKeysFlag
-
-		var natneg string
-		var exists bool
-		if natneg, exists = server["natneg"]; exists && natneg != "0" {
+		if natneg, exists := server["natneg"]; exists && natneg != "0" {
 			flags |= ConnectNegotiateFlag
 		}
 
-		var publicip string
-		if publicip, exists = server["publicip"]; !exists {
-			logging.Error(moduleName, "Server exists without public IP")
-			continue
-		}
-
-		ip, err := strconv.ParseInt(publicip, 10, 32)
+		ip, err := strconv.ParseInt(server["publicip"], 10, 32)
 		if err != nil {
-			logging.Error(moduleName, "Server has invalid public IP value:", aurora.Cyan(publicip))
+			logging.Error(moduleName, "Server has invalid public IP value:", aurora.Cyan(server["publicip"]))
 			continue
 		}
 
 		flagsBuffer = binary.BigEndian.AppendUint32(flagsBuffer, uint32(ip))
 
-		var port string
-		port, exists = server["publicport"]
-		if !exists {
-			// Fall back to local port if public port doesn't exist
-			if port, exists = server["localport"]; !exists {
-				logging.Error(moduleName, "Server exists without port (publicip =", aurora.Cyan(publicip), ")")
-				continue
-			}
-		}
-
-		portValue, err := strconv.ParseUint(port, 10, 16)
+		port, err := strconv.ParseUint(server["publicport"], 10, 16)
 		if err != nil {
-			logging.Error(moduleName, "Server has invalid port value:", aurora.Cyan(port))
+			logging.Error(moduleName, "Server has invalid port value:", aurora.Cyan(server["publicport"]))
 			continue
 		}
 
 		flags |= NonstandardPortFlag
-		flagsBuffer = binary.BigEndian.AppendUint16(flagsBuffer, uint16(portValue))
+		flagsBuffer = binary.BigEndian.AppendUint16(flagsBuffer, uint16(port))
 
 		// Use the first local IP if it exists
 		if localip0, exists := server["localip0"]; exists {
-			flags |= PrivateIPFlag
-
 			addr, err := netip.ParseAddr(localip0)
 			if err != nil {
 				logging.Error(moduleName, "Server has invalid local IP:", aurora.Cyan(localip0))
 				continue
 			}
 			addr4 := addr.As4()
+
+			flags |= PrivateIPFlag
 			flagsBuffer = append(flagsBuffer, addr4[:]...)
 		}
 
 		if localport, exists := server["localport"]; exists {
-			portValue, err = strconv.ParseUint(localport, 10, 16)
+			port, err = strconv.ParseUint(localport, 10, 16)
 			if err != nil {
 				logging.Error(moduleName, "Server has invalid local port value:", aurora.Cyan(localport))
 				continue
 			}
 
 			flags |= NonstandardPrivatePortFlag
-			flagsBuffer = binary.BigEndian.AppendUint16(flagsBuffer, uint16(portValue))
+			flagsBuffer = binary.BigEndian.AppendUint16(flagsBuffer, uint16(port))
 		}
 
 		// Append the server buffer to the output
 		output = append(output, flags)
 		output = append(output, flagsBuffer...)
 
-		if (flags & HasKeysFlag) == 0 {
-			// Server does not have keys, so skip them
-			continue
-		}
-
 		// Add the requested fields
+		flags |= HasKeysFlag
 		for _, field := range fieldList {
 			output = append(output, 0xff)
 
