@@ -232,8 +232,6 @@ func handleServerListRequest(moduleName string, connIndex uint64, address netip.
 }
 
 func handleSendMessageRequest(moduleName string, connIndex uint64, address netip.AddrPort, buffer []byte) {
-	common.MaybeUnused(connIndex)
-
 	if len(buffer) < 9 {
 		return
 	}

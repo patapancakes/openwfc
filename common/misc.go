@@ -10,11 +10,6 @@ var (
 	ErrBackendBusy      = errors.New("backend is busy")
 )
 
-// MaybeUnused is a helper function to mark variables as used to avoid compiler warnings.
-func MaybeUnused(v ...any) struct{} {
-	return struct{}{}
-}
-
 // ShouldNotError panics if the error is not nil.
 func ShouldNotError(err error) {
 	if err != nil {
