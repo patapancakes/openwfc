@@ -146,5 +146,5 @@ func (c *Connection) GetDwcRankings(gamename string, pid uint32, region int, cat
 		entries = append(entries, entry)
 	}
 
-	return entries, total, nil
+	return entries, total, rows.Err()
 }

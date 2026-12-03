@@ -70,11 +70,8 @@ func (c *Connection) GetMarioKartWiiTopTenRankings(regionId common.MarioKartWiiL
 
 		topTenRankings = append(topTenRankings, topTenRanking)
 	}
-	if err = rows.Err(); err != nil {
-		return nil, err
-	}
 
-	return topTenRankings, nil
+	return topTenRankings, rows.Err()
 }
 
 func (c *Connection) GetMarioKartWiiGhostData(courseId common.MarioKartWiiCourseId, time int) (int, error) {

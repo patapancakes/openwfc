@@ -49,7 +49,7 @@ func (c *Connection) GetFriends(profileId uint32, outgoing bool) ([]FriendInfo, 
 		friends = append(friends, friend)
 	}
 
-	return friends, nil
+	return friends, rows.Err()
 }
 
 func (c *Connection) GetFriendAuth(sender uint32, recipient uint32) (bool, error) {

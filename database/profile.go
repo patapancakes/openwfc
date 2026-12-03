@@ -113,5 +113,5 @@ func (c *Connection) SearchProfile(filter map[string]string) ([]uint32, error) {
 		ids = append(ids, id)
 	}
 
-	return ids, nil
+	return ids, rows.Err()
 }
