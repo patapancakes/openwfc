@@ -63,6 +63,11 @@ func (client *Peer) sendConnectRequestPacket(conn net.PacketConn, destination *P
 }
 
 func (s *Session) handleConnectReply(moduleName string, conn net.PacketConn, addr *net.UDPAddr, buffer []byte) {
+	if len(buffer) < 7 {
+		logging.Error(moduleName, "Invalid packet size")
+		return
+	}
+
 	// portType := buffer[0]
 	clientIndex := buffer[1]
 	// useGamePort := buffer[2]

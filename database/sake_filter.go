@@ -1,7 +1,7 @@
 package database
 
 import (
-	"errors"
+	"fmt"
 	"owfc/filter"
 	"strconv"
 	"strings"
@@ -17,7 +17,7 @@ func createSqlFilter(basenode *filter.TreeNode) (value string, args []any, err e
 	defer func() {
 		if str := recover(); str != nil {
 			value = ""
-			err = errors.New(str.(string))
+			err = fmt.Errorf("%v", str)
 		}
 	}()
 

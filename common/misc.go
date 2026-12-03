@@ -1,6 +1,14 @@
 package common
 
-import "reflect"
+import (
+	"errors"
+	"reflect"
+)
+
+var (
+	ErrFrontendBadIndex = errors.New("incorrect connection index")
+	ErrBackendBusy      = errors.New("backend is busy")
+)
 
 // MaybeUnused is a helper function to mark variables as used to avoid compiler warnings.
 func MaybeUnused(v ...any) struct{} {

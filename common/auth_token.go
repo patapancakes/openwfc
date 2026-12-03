@@ -77,15 +77,15 @@ func (t NASAuthToken) Marshal() string {
 }
 
 func (t *NASAuthToken) Unmarshal(data string) error {
-	if !strings.HasPrefix(data, "NDS") {
+	data, ok := strings.CutPrefix(data, "NDS")
+	if !ok {
 		return ErrTokenLength
 	}
 
-	blob, err := Base64DwcEncoding.DecodeString(data[3:])
+	blob, err := Base64DwcEncoding.DecodeString(data)
 	if err != nil {
 		return err
 	}
-
 	if len(blob) != nasAuthTokenSize {
 		return ErrTokenLength
 	}
