@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS `profiles` (
   `lastname` tinytext CHARACTER SET ascii COLLATE ascii_general_ci NOT NULL DEFAULT '',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `wfcid_gsbrcd` (`wfcid`,`gsbrcd`),
-  CONSTRAINT `FK_profiles_users` FOREIGN KEY (`wfcid`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+  CONSTRAINT `FK_profiles_dwc_users` FOREIGN KEY (`wfcid`) REFERENCES `dwc_users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Data exporting was unselected.
@@ -127,8 +127,8 @@ CREATE TABLE IF NOT EXISTS `sake_records` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table wfc.users
-CREATE TABLE IF NOT EXISTS `users` (
+-- Dumping structure for table wfc.dwc_users
+CREATE TABLE IF NOT EXISTS `dwc_users` (
   `id` bigint(20) unsigned NOT NULL,
   `name` tinytext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `unitcd` tinyint(1) unsigned NOT NULL,

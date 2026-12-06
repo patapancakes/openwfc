@@ -6,12 +6,12 @@ import (
 )
 
 const (
-	insertUser         = `INSERT INTO users (id, unitcd, macadr, passwd, csnum) VALUES (?, ?, ?, ?, ?)`
-	getUser            = `SELECT unitcd, macadr, passwd, csnum, banned FROM users WHERE id = ?`
-	updateUserName     = `UPDATE users SET name = ? WHERE id = ?`
-	isUserIDInUse      = `SELECT EXISTS(SELECT 1 FROM users WHERE id = ?)`
-	isMACInUse         = `SELECT EXISTS(SELECT 1 FROM users WHERE macadr = ?)`
-	isSerialNumerInUse = `SELECT EXISTS(SELECT 1 FROM users WHERE csnum = ?)`
+	insertUser         = `INSERT INTO dwc_users (id, unitcd, macadr, passwd, csnum) VALUES (?, ?, ?, ?, ?)`
+	getUser            = `SELECT unitcd, macadr, passwd, csnum, banned FROM dwc_users WHERE id = ?`
+	updateUserName     = `UPDATE dwc_users SET name = ? WHERE id = ?`
+	isUserIDInUse      = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE id = ?)`
+	isMACInUse         = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE macadr = ?)`
+	isSerialNumerInUse = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE csnum = ?)`
 )
 
 type User struct {
