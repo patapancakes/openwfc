@@ -247,10 +247,10 @@ func read(s string) string {
 func crypt(s string) string {
 	const key = "GameSpy3D"
 
-	var crypted strings.Builder
-	for i, r := range s {
-		crypted.WriteByte(byte(r) ^ key[i%len(key)])
+	crypted := []byte(s)
+	for i := range s {
+		crypted[i] ^= key[i%len(key)]
 	}
 
-	return crypted.String()
+	return string(crypted)
 }
