@@ -2,6 +2,7 @@ package qr2
 
 import (
 	"encoding/gob"
+	"maps"
 	"net"
 	"os"
 	"owfc/common"
@@ -61,7 +62,7 @@ func GetSessionServers() []map[string]string {
 			continue
 		}
 
-		servers = append(servers, session.Data)
+		servers = append(servers, maps.Clone(session.Data))
 	}
 	mutex.RUnlock()
 
