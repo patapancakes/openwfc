@@ -11,8 +11,8 @@ import (
 	"owfc/database"
 	"owfc/logging"
 	"strings"
+	"sync"
 
-	"github.com/linkdata/deadlock"
 	"github.com/logrusorgru/aurora/v3"
 )
 
@@ -52,7 +52,7 @@ var (
 	// I would use a sync.Map instead of the map mutex combo, but this performs better.
 	sessions            = map[uint32]*GameSpySession{}
 	sessionsByConnIndex = map[uint64]*GameSpySession{}
-	mutex               = deadlock.Mutex{}
+	mutex               sync.Mutex
 
 	handlers = map[string]gamespy.HandlerFunc{
 		"ka":     gamespy.Handle(KeepAlive),

@@ -3,8 +3,7 @@ package common
 import (
 	"encoding/xml"
 	"os"
-
-	"github.com/linkdata/deadlock"
+	"sync"
 )
 
 type Config struct {
@@ -44,7 +43,7 @@ type EventReportingConfig struct {
 var (
 	config       Config
 	configLoaded bool
-	cmutex       = deadlock.Mutex{}
+	cmutex       sync.Mutex
 )
 
 func GetConfig() Config {

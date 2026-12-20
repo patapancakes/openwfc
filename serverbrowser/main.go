@@ -7,8 +7,8 @@ import (
 	"os"
 	"owfc/common"
 	"owfc/logging"
+	"sync"
 
-	"github.com/linkdata/deadlock"
 	"github.com/logrusorgru/aurora/v3"
 )
 
@@ -34,7 +34,7 @@ const (
 
 var (
 	connBuffers = map[uint64]*[]byte{}
-	mutex       = deadlock.RWMutex{}
+	mutex       sync.RWMutex
 )
 
 func StartServer(reload bool) {

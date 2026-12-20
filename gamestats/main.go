@@ -12,8 +12,8 @@ import (
 	"owfc/gpcm"
 	"owfc/logging"
 	"strings"
+	"sync"
 
-	"github.com/linkdata/deadlock"
 	"github.com/logrusorgru/aurora/v3"
 )
 
@@ -44,7 +44,7 @@ var (
 	webSalt    string
 
 	sessionsByConnIndex = make(map[uint64]*GameStatsSession)
-	mutex               = deadlock.RWMutex{}
+	mutex               sync.RWMutex
 
 	handlers = map[string]gamespy.HandlerFunc{
 		"ka": gamespy.Handle(gpcm.KeepAlive),
