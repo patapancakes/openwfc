@@ -20,8 +20,8 @@ import (
 var (
 	db database.Connection
 
-	serverName        string
-	server, tlsServer *http.Server
+	serverName string
+	server     *http.Server
 )
 
 var (
@@ -44,7 +44,6 @@ func StartServer(reload bool) {
 	// Get config
 	config := common.GetConfig()
 	serverName = config.ServerName
-	address := *config.NASAddress + ":" + config.NASPort
 
 	// Start SQL
 	db = database.Start(config)
@@ -55,7 +54,6 @@ func StartServer(reload bool) {
 	}
 
 	server = &http.Server{
-		Addr:        address,
 		Handler:     http.HandlerFunc(handleRequest),
 		IdleTimeout: 20 * time.Second,
 		ReadTimeout: 10 * time.Second,
@@ -79,18 +77,8 @@ func StartServer(reload bool) {
 	sakeMux.HandleFunc("/", handleUnknown)
 	raceMux.HandleFunc("/", handleUnknown)
 
-	go listenAndServe()
-	tlsServer = &http.Server{
-		Addr:        *config.NASAddressHTTPS + ":" + config.NASPortHTTPS,
-		Handler:     server.Handler,
-		IdleTimeout: server.IdleTimeout,
-		ReadTimeout: server.ReadTimeout,
-	}
-
-	go func() {
-		setupTLS(config)
-		listenAndServeTLS()
-	}()
+	go listenAndServe(*config.NASAddressHTTPS + ":" + config.NASPort)
+	go listenAndServeTLS(*config.NASAddressHTTPS + ":" + config.NASPortHTTPS)
 }
 
 func Shutdown() {

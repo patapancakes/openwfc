@@ -2,13 +2,22 @@ package nas
 
 import (
 	"bufio"
+	"bytes"
+	"crypto/rand"
+	"crypto/rsa"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/pem"
 	"errors"
 	"io"
 	"net"
 	"net/http"
+	"os"
 	"owfc/common"
 	"owfc/logging"
+	"owfc/nas/ssl"
 	"strings"
+	"time"
 
 	"github.com/logrusorgru/aurora/v3"
 )
@@ -54,10 +63,10 @@ func (l *httpListener) Accept() (net.Conn, error) {
 	}, nil
 }
 
-func listenAndServe() {
-	logging.Notice("NAS", "Starting HTTP server on", aurora.BrightCyan(server.Addr))
+func listenAndServe(addr string) {
+	logging.Notice("NAS", "Starting HTTP server on", aurora.BrightCyan(addr))
 
-	l, err := net.Listen("tcp", server.Addr)
+	l, err := net.Listen("tcp", addr)
 	common.ShouldNotError(err)
 	listener := &httpListener{Listener: l}
 
@@ -67,48 +76,23 @@ func listenAndServe() {
 	}
 }
 
-type tlsListener struct {
-	net.Listener
-}
+func listenAndServeTLS(addr string) {
+	logging.Notice("NAS", "Starting HTTPS server on", aurora.BrightCyan(addr))
 
-func (l *tlsListener) Accept() (net.Conn, error) {
-	conn, err := l.Listener.Accept()
-	if err != nil {
-		return nil, err
-	}
-
-	tlsConn := tlsConnection{
-		Conn: conn,
-	}
-
-	pr, pw := io.Pipe()
-	go func() {
-		r := bufio.NewReader(&tlsConn)
-		if err := filterDuplicateHost(pw, r); err != nil {
-			_ = pw.CloseWithError(err)
-			return
-		}
-		_, err := io.Copy(pw, r)
-		_ = pw.CloseWithError(err)
-	}()
-	return &nasInConn{
-		Conn: &tlsConn,
-		in:   pr,
-	}, nil
-}
-
-func listenAndServeTLS() {
-	logging.Notice("NAS", "Starting HTTPS server on", aurora.BrightCyan(tlsServer.Addr))
-
-	l, err := net.Listen("tcp", tlsServer.Addr)
+	leaf, authority, key, err := getConsoleCertKey(common.GetConfig())
 	common.ShouldNotError(err)
-	listener := &tlsListener{Listener: l}
+
+	var l net.Listener
+	l, err = ssl.NewListener(addr, leaf, authority, key)
+	common.ShouldNotError(err)
+
+	l = &httpListener{Listener: l}
 
 	defer func() {
-		common.ShouldNotError(listener.Close())
+		common.ShouldNotError(l.Close())
 	}()
 
-	err = tlsServer.Serve(listener)
+	err = server.Serve(l)
 	if err != nil && !errors.Is(err, http.ErrServerClosed) {
 		panic(err)
 	}
@@ -147,4 +131,46 @@ func filterDuplicateHost(w *io.PipeWriter, r *bufio.Reader) error {
 		_, errPipe = w.Write([]byte(line))
 	}
 	return errPipe
+}
+
+func getConsoleCertKey(config common.Config) ([]byte, []byte, *rsa.PrivateKey, error) {
+	wiiCertPEM, err := os.ReadFile(config.WiiCertPath)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	wiiKeyPEM, err := os.ReadFile(config.WiiKeyPath)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	wiiCertBlock, _ := pem.Decode(wiiCertPEM)
+	wiiKeyBlock, _ := pem.Decode(wiiKeyPEM)
+
+	wiiCert, err := x509.ParseCertificate(wiiCertBlock.Bytes)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	wiiKey, err := x509.ParsePKCS8PrivateKey(wiiKeyBlock.Bytes)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	key, err := rsa.GenerateKey(rand.Reader, 1024)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	cert, err := x509.CreateCertificate(rand.Reader, &x509.Certificate{
+		Subject:            pkix.Name{CommonName: "*.nintendowifi.net"},
+		NotAfter:           time.Now().UTC().Add(time.Hour * 24 * 365 * 5),
+		SignatureAlgorithm: x509.SHA1WithRSA,
+	}, wiiCert, &key.PublicKey, wiiKey)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+
+	// wii exploit
+	cert = bytes.ReplaceAll(cert, []byte{0x05, 0x00, 0x03, 0x81, 0x81}, []byte{0x04, 0x00, 0x03, 0x81, 0x81})
+
+	return cert, wiiCert.Raw, key, nil
 }
