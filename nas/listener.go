@@ -15,11 +15,11 @@ import (
 	"os"
 	"owfc/common"
 	"owfc/logging"
-	"owfc/nas/ssl"
 	"strings"
 	"time"
 
 	"github.com/logrusorgru/aurora/v3"
+	"github.com/patapancakes/minissl"
 )
 
 type httpListener struct {
@@ -83,7 +83,7 @@ func listenAndServeTLS(addr string) {
 	common.ShouldNotError(err)
 
 	var l net.Listener
-	l, err = ssl.NewListener(addr, leaf, authority, key)
+	l, err = minissl.NewListenerWithCertificates(addr, [][]byte{leaf, authority}, key)
 	common.ShouldNotError(err)
 
 	l = &httpListener{Listener: l}

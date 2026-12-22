@@ -1,10 +1,11 @@
 module owfc
 
-go 1.26.4
+go 1.27.1
 
 require (
 	github.com/bombsimon/mysql-error-numbers/v3 v3.0.0
 	github.com/logrusorgru/aurora/v3 v3.0.0
+	github.com/patapancakes/minissl v0.0.0-20261222093827-417a0e9103e7
 )
 
 require (
