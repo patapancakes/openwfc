@@ -86,13 +86,7 @@ func listenAndServeTLS(addr string) {
 	l, err = minissl.NewListenerWithCertificates(addr, [][]byte{leaf, authority}, key)
 	common.ShouldNotError(err)
 
-	l = &httpListener{Listener: l}
-
-	defer func() {
-		common.ShouldNotError(l.Close())
-	}()
-
-	err = server.Serve(l)
+	err = server.Serve(&httpListener{Listener: l})
 	if err != nil && !errors.Is(err, http.ErrServerClosed) {
 		panic(err)
 	}
