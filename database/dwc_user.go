@@ -6,12 +6,12 @@ import (
 )
 
 const (
-	insertUser         = `INSERT INTO dwc_users (id, unitcd, macadr, passwd, csnum) VALUES (?, ?, ?, ?, ?)`
-	getUser            = `SELECT unitcd, macadr, passwd, csnum, banned FROM dwc_users WHERE id = ?`
-	updateUserName     = `UPDATE dwc_users SET name = ? WHERE id = ?`
-	isUserIDInUse      = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE id = ?)`
-	isMACInUse         = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE macadr = ?)`
-	isSerialNumerInUse = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE csnum = ?)`
+	insertUser          = `INSERT INTO dwc_users (id, unitcd, macadr, passwd, csnum) VALUES (?, ?, ?, ?, ?)`
+	getUser             = `SELECT unitcd, macadr, passwd, csnum, banned FROM dwc_users WHERE id = ?`
+	updateUserName      = `UPDATE dwc_users SET name = ? WHERE id = ?`
+	isUserIDInUse       = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE id = ?)`
+	isMACInUse          = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE macadr = ?)`
+	isSerialNumberInUse = `SELECT EXISTS(SELECT 1 FROM dwc_users WHERE csnum = ?)`
 )
 
 type User struct {
@@ -54,7 +54,7 @@ func (c *Connection) CreateUser(user User) error {
 	}
 
 	if user.IsWii() {
-		err = c.pool.QueryRowContext(c.ctx, isSerialNumerInUse, user.SerialNumber).Scan(&exists)
+		err = c.pool.QueryRowContext(c.ctx, isSerialNumberInUse, user.SerialNumber).Scan(&exists)
 		if err != nil {
 			return err
 		}
